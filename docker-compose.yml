@@ -1,0 +1,30 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      # URL publique complète du service (avec https://), à définir une fois
+      # le domaine/sous-domaine prêt. Tant que ce n'est pas le cas, mets
+      # l'URL temporaire que Dockploy te donne pour ce service.
+      DOMAIN: "${DOMAIN}"
+
+      # Token (texte ou hash Argon2) pour accéder à /admin et gérer le serveur.
+      # Génère une valeur forte avec : openssl rand -base64 48
+      ADMIN_TOKEN: "${ADMIN_TOKEN}"
+
+      # Laisse "true" le temps de créer ton compte, puis repasse à "false"
+      # et redéploie pour bloquer toute nouvelle inscription (usage solo).
+      SIGNUPS_ALLOWED: "${SIGNUPS_ALLOWED:-true}"
+
+      # Permet la synchro temps réel avec les apps/extensions Bitwarden.
+      WEBSOCKET_ENABLED: "true"
+    volumes:
+      # Toutes les données (vault chiffré, config, pièces jointes) vivent ici.
+      # C'est la seule chose à sauvegarder pour ne rien perdre.
+      - vw-data:/data
+    ports:
+      - "8080:80"
+
+volumes:
+  vw-data:
